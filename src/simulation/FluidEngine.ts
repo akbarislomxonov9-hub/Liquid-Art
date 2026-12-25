@@ -171,7 +171,7 @@ export class FluidEngine {
   private uploadedImageSource: HTMLImageElement | null = null;
   private uploadedImageAspect = 1;
   private hasUploadedImage = false;
-  private lastImageMode: 'elastic' | 'smear' = 'elastic';
+  private lastImageMode: 'elastic' | 'smear' | 'cut' = 'elastic';
 
   // Black hole gravity portal & supernova shockwave WOW state
   private portalActive = false;
@@ -654,6 +654,9 @@ export class FluidEngine {
         this.lastImageMode = next.imageMode;
         if (next.imageMode === 'smear') {
           this.injectImageIntoDye(this.uploadedImageSource);
+        } else if (next.imageMode === 'cut') {
+          this.resetWarp();
+          this.triggerBurst(0.5, 0.5, 1.3);
         } else {
           this.resetWarp();
         }
@@ -703,6 +706,9 @@ export class FluidEngine {
     this.healTears();
     if (this.config.imageMode === 'smear') {
       this.injectImageIntoDye(img);
+    } else if (this.config.imageMode === 'cut') {
+      // Seed lush glowing fluid underneath so tearing reveals living art immediately
+      this.triggerBurst(0.5, 0.5, 1.4);
     } else {
       // Clear painted dye so the uploaded photo appears crystal clear immediately
       this.clearDyeOnly();
@@ -716,6 +722,8 @@ export class FluidEngine {
     this.healTears();
     if (this.config.imageMode === 'smear') {
       this.injectImageIntoDye(this.uploadedImageSource);
+    } else if (this.config.imageMode === 'cut') {
+      this.triggerBurst(0.5, 0.5, 1.3);
     } else {
       this.clearDyeOnly();
     }

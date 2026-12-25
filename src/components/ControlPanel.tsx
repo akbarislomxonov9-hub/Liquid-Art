@@ -1,7 +1,11 @@
 import {
+  ArrowDownToLine,
   Bookmark,
   Brush,
+  Cookie,
   Droplets,
+  Fish,
+  Hand,
   ImagePlus,
   Palette,
   RefreshCw,
@@ -12,15 +16,31 @@ import {
   Trash2,
   Upload,
   Wand2,
+  Waves,
   X,
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { COLOR_PALETTES, MODE_CONFIGS, VISUAL_MODE_LIST } from '../config/presets';
 import { Translations } from '../i18n/translations';
 import { SYMMETRY_MODE_LIST } from '../simulation/symmetry';
-import { FluidConfig, FluidPreset, VisualMode } from '../types/liquid';
+import {
+  AquariumConfig,
+  CutHangConfig,
+  CutPinStyle,
+  FluidConfig,
+  FluidPreset,
+  VisualMode,
+} from '../types/liquid';
 
-export type ControlTabId = 'mode' | 'color' | 'brush' | 'fluid' | 'visual' | 'image' | 'presets';
+export type ControlTabId =
+  | 'mode'
+  | 'color'
+  | 'brush'
+  | 'fluid'
+  | 'visual'
+  | 'image'
+  | 'aquarium'
+  | 'presets';
 
 interface ControlPanelProps {
   config: FluidConfig;
@@ -38,6 +58,14 @@ interface ControlPanelProps {
   onUploadImageClick?: () => void;
   onResetImage?: () => void;
   onRemoveImage?: () => void;
+  cutConfig?: CutHangConfig;
+  onCutConfigChange?: (patch: Partial<CutHangConfig>) => void;
+  onShredRibbons?: () => void;
+  onDropCutLoose?: () => void;
+  aquariumConfig?: AquariumConfig;
+  onAquariumChange?: (patch: Partial<AquariumConfig>) => void;
+  onDropFood?: () => void;
+  onScatterAquarium?: () => void;
   onClose: () => void;
   onChange: (patch: Partial<FluidConfig>) => void;
   onSelectMode: (mode: VisualMode) => void;
@@ -126,6 +154,14 @@ export function ControlPanel({
   onUploadImageClick,
   onResetImage,
   onRemoveImage,
+  cutConfig,
+  onCutConfigChange,
+  onShredRibbons,
+  onDropCutLoose,
+  aquariumConfig,
+  onAquariumChange,
+  onDropFood,
+  onScatterAquarium,
   onClose,
   onChange,
   onSelectMode,
@@ -153,6 +189,7 @@ export function ControlPanel({
     { id: 'fluid', icon: <Droplets size={14} />, label: t.playground.tabs.fluid },
     { id: 'visual', icon: <Sliders size={14} />, label: t.playground.tabs.visual },
     { id: 'image', icon: <ImagePlus size={14} />, label: t.playground.tabs.image },
+    { id: 'aquarium', icon: <Fish size={14} />, label: t.playground.tabs.aquarium },
     { id: 'presets', icon: <Bookmark size={14} />, label: t.playground.tabs.presets },
   ];
 
@@ -209,8 +246,8 @@ export function ControlPanel({
         </div>
       </div>
 
-      {/* Category tabs */}
-      <div className="grid grid-cols-7 gap-0.5 border-b border-white/10 bg-white/[0.02] p-1.5">
+      {/* Category tabs — spacious 4x2 grid so EN / UZ / RU labels stay legible */}
+      <div className="grid grid-cols-4 gap-1 border-b border-white/10 bg-white/[0.02] p-1.5">
         {tabs.map((item) => {
           const active = tab === item.id;
           return (
@@ -220,16 +257,19 @@ export function ControlPanel({
               onClick={() => setTab(item.id)}
               title={item.label}
               aria-label={item.label}
-              className={`relative flex flex-col items-center justify-center gap-1 rounded-lg py-1.5 text-[9.5px] font-medium cursor-pointer transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 px-1 text-[10px] font-medium cursor-pointer transition-colors ${
                 active
                   ? 'bg-gradient-to-br from-[#8B5CF6]/35 to-[#06B6D4]/25 text-white border border-white/15'
                   : 'text-white/55 hover:bg-white/6 hover:text-white/90 border border-transparent'
               }`}
             >
               {item.icon}
-              <span className="truncate max-w-full px-0.5">{item.label}</span>
+              <span className="truncate max-w-full">{item.label}</span>
               {item.id === 'image' && hasImage && (
                 <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#06B6D4]" aria-hidden="true" />
+              )}
+              {item.id === 'aquarium' && aquariumConfig?.enabled && (
+                <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
               )}
             </button>
           );
@@ -640,14 +680,139 @@ export function ControlPanel({
               </div>
             )}
 
-            {/* Liquify mode toggle */}
+            {/* Cut & Hang Physics Controls */}
+            {hasImage && config.imageMode === 'cut' && cutConfig && onCutConfigChange && (
+              <div className="space-y-3 rounded-xl border border-[#EC4899]/30 bg-gradient-to-b from-[#EC4899]/10 to-white/[0.03] p-3">
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onCutConfigChange({ tool: 'slash' })}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium cursor-pointer transition-colors ${
+                      cutConfig.tool === 'slash'
+                        ? 'border-pink-400 bg-gradient-to-r from-[#EC4899]/40 to-[#8B5CF6]/35 text-white'
+                        : 'border-white/12 bg-white/[0.04] text-white/75 hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    <Scissors size={13} />
+                    <span className="truncate">{t.playground.image.cutToolSlash}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onCutConfigChange({ tool: 'grab' })}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium cursor-pointer transition-colors ${
+                      cutConfig.tool === 'grab'
+                        ? 'border-[#06B6D4] bg-[#06B6D4]/28 text-white'
+                        : 'border-white/12 bg-white/[0.04] text-white/75 hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    <Hand size={13} />
+                    <span className="truncate">{t.playground.image.cutToolGrab}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onShredRibbons}
+                    className="inline-flex flex-col items-center justify-center gap-1 rounded-lg border border-white/15 bg-white/8 px-1.5 py-2 text-[10.5px] font-medium text-white hover:border-[#EC4899]/60 hover:bg-[#EC4899]/18 cursor-pointer transition-colors"
+                  >
+                    <Sparkles size={13} className="text-pink-300" />
+                    <span className="truncate max-w-full">{t.playground.image.shredRibbons}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onDropCutLoose}
+                    className="inline-flex flex-col items-center justify-center gap-1 rounded-lg border border-white/15 bg-white/8 px-1.5 py-2 text-[10.5px] font-medium text-white hover:border-amber-300/60 hover:bg-amber-400/18 cursor-pointer transition-colors"
+                  >
+                    <ArrowDownToLine size={13} className="text-amber-300" />
+                    <span className="truncate max-w-full">{t.playground.image.dropLoose}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onResetImage}
+                    className="inline-flex flex-col items-center justify-center gap-1 rounded-lg border border-white/15 bg-white/8 px-1.5 py-2 text-[10.5px] font-medium text-white hover:border-[#06B6D4]/60 hover:bg-[#06B6D4]/18 cursor-pointer transition-colors"
+                  >
+                    <RefreshCw size={13} className="text-cyan-300" />
+                    <span className="truncate max-w-full">{t.playground.image.rehang}</span>
+                  </button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block text-[11px] text-white/75">{t.playground.image.pinStyle}</span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(
+                      [
+                        { id: 'top', label: t.playground.image.pinTop },
+                        { id: 'corners', label: t.playground.image.pinCorners },
+                        { id: 'frame', label: t.playground.image.pinFrame },
+                      ] as Array<{ id: CutPinStyle; label: string }>
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onCutConfigChange({ pinStyle: opt.id })}
+                        className={`rounded-lg border px-1.5 py-1.5 text-[10.5px] font-medium cursor-pointer transition-colors ${
+                          cutConfig.pinStyle === opt.id
+                            ? 'border-[#8B5CF6] bg-[#8B5CF6]/28 text-white'
+                            : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 pt-1">
+                  <SliderRow
+                    label={t.playground.image.cutGravity}
+                    value={cutConfig.gravity}
+                    min={0.2}
+                    max={2.4}
+                    step={0.05}
+                    onChange={(v) => onCutConfigChange({ gravity: v })}
+                    format={(v) => `${v.toFixed(2)}g`}
+                  />
+                  <SliderRow
+                    label={t.playground.image.cutWind}
+                    value={cutConfig.wind}
+                    min={0.0}
+                    max={2.0}
+                    step={0.05}
+                    onChange={(v) => onCutConfigChange({ wind: v })}
+                  />
+                  <ToggleRow
+                    label={t.playground.image.showFibers}
+                    checked={cutConfig.showFibers}
+                    onChange={(v) => onCutConfigChange({ showFibers: v })}
+                  />
+                </div>
+
+                <p className="text-[11px] leading-snug text-white/55">
+                  {t.playground.image.cutHint}
+                </p>
+              </div>
+            )}
+
+            {/* Liquify / Cut mode toggle */}
             <div className="space-y-2 border-t border-white/10 pt-3">
               <span className="block text-xs text-white/75">{t.playground.image.mode}</span>
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onChange({ imageMode: 'cut' })}
+                  className={`rounded-lg border px-1.5 py-2 text-[11px] font-medium cursor-pointer transition-colors ${
+                    config.imageMode === 'cut'
+                      ? 'border-[#EC4899] bg-gradient-to-r from-[#EC4899]/35 to-[#8B5CF6]/25 text-white'
+                      : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white'
+                  }`}
+                >
+                  {t.playground.image.cut}
+                </button>
                 <button
                   type="button"
                   onClick={() => onChange({ imageMode: 'elastic' })}
-                  className={`rounded-lg border px-2.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+                  className={`rounded-lg border px-1.5 py-2 text-[11px] font-medium cursor-pointer transition-colors ${
                     config.imageMode === 'elastic'
                       ? 'border-[#8B5CF6] bg-gradient-to-r from-[#8B5CF6]/30 to-[#06B6D4]/20 text-white'
                       : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white'
@@ -658,7 +823,7 @@ export function ControlPanel({
                 <button
                   type="button"
                   onClick={() => onChange({ imageMode: 'smear' })}
-                  className={`rounded-lg border px-2.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+                  className={`rounded-lg border px-1.5 py-2 text-[11px] font-medium cursor-pointer transition-colors ${
                     config.imageMode === 'smear'
                       ? 'border-[#8B5CF6] bg-gradient-to-r from-[#8B5CF6]/30 to-[#06B6D4]/20 text-white'
                       : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white'
@@ -668,9 +833,11 @@ export function ControlPanel({
                 </button>
               </div>
               <p className="text-[11px] leading-snug text-white/55">
-                {config.imageMode === 'elastic'
-                  ? t.playground.image.elasticDesc
-                  : t.playground.image.smearDesc}
+                {config.imageMode === 'cut'
+                  ? t.playground.image.cutDesc
+                  : config.imageMode === 'elastic'
+                    ? t.playground.image.elasticDesc
+                    : t.playground.image.smearDesc}
               </p>
             </div>
 
@@ -742,6 +909,112 @@ export function ControlPanel({
                   />
                 </>
               )}
+            </div>
+          </div>
+        )}
+
+        {tab === 'aquarium' && aquariumConfig && onAquariumChange && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/12 to-cyan-500/10 p-3 space-y-2.5">
+              <ToggleRow
+                label={t.playground.aquarium.toggle}
+                checked={aquariumConfig.enabled}
+                onChange={(v) => onAquariumChange({ enabled: v })}
+              />
+              <p className="text-[11px] leading-snug text-white/60">
+                {t.playground.aquarium.hint}
+              </p>
+              {aquariumConfig.enabled && (
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={onDropFood}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-400/15 px-2 py-2 text-xs font-medium text-amber-100 hover:bg-amber-400/25 cursor-pointer transition-colors"
+                  >
+                    <Cookie size={13} />
+                    <span className="truncate">{t.playground.aquarium.dropFood}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onScatterAquarium}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-300/35 bg-cyan-400/15 px-2 py-2 text-xs font-medium text-cyan-100 hover:bg-cyan-400/25 cursor-pointer transition-colors"
+                  >
+                    <Waves size={13} />
+                    <span className="truncate">{t.playground.aquarium.scatter}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3.5">
+              <SliderRow
+                label={t.playground.aquarium.fishCount}
+                value={aquariumConfig.fishCount}
+                min={0}
+                max={48}
+                step={1}
+                onChange={(v) => onAquariumChange({ fishCount: Math.round(v) })}
+                format={(v) => `${Math.round(v)}`}
+              />
+              <SliderRow
+                label={t.playground.aquarium.insectCount}
+                value={aquariumConfig.insectCount}
+                min={0}
+                max={40}
+                step={1}
+                onChange={(v) => onAquariumChange({ insectCount: Math.round(v) })}
+                format={(v) => `${Math.round(v)}`}
+              />
+              <SliderRow
+                label={t.playground.aquarium.fleeSensitivity}
+                value={aquariumConfig.fleeSensitivity}
+                min={0.5}
+                max={2.0}
+                step={0.05}
+                onChange={(v) => onAquariumChange({ fleeSensitivity: v })}
+                format={(v) => `${v.toFixed(2)}x`}
+              />
+            </div>
+
+            <div className="space-y-2 border-t border-white/10 pt-3">
+              <ToggleRow
+                label={t.playground.aquarium.feedMode}
+                checked={aquariumConfig.feedMode}
+                onChange={(v) => onAquariumChange({ feedMode: v })}
+              />
+              <ToggleRow
+                label={t.playground.aquarium.plants}
+                checked={aquariumConfig.showPlants}
+                onChange={(v) => onAquariumChange({ showPlants: v })}
+              />
+              <ToggleRow
+                label={t.playground.aquarium.caustics}
+                checked={aquariumConfig.showCaustics}
+                onChange={(v) => onAquariumChange({ showCaustics: v })}
+              />
+            </div>
+
+            <div className="space-y-2 border-t border-white/10 pt-3">
+              <span className="block text-xs text-white/75">{t.playground.aquarium.waterTint}</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(['clear', 'emerald', 'deep', 'sunset'] as const).map((tint) => {
+                  const active = aquariumConfig.waterTint === tint;
+                  return (
+                    <button
+                      key={tint}
+                      type="button"
+                      onClick={() => onAquariumChange({ waterTint: tint })}
+                      className={`rounded-lg border px-2.5 py-2 text-xs font-medium cursor-pointer transition-colors ${
+                        active
+                          ? 'border-emerald-400 bg-emerald-500/25 text-white'
+                          : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white'
+                      }`}
+                    >
+                      {t.playground.aquarium.tints[tint]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}

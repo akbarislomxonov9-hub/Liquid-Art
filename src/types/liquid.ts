@@ -54,9 +54,9 @@ export interface FluidConfig {
   brightness: number; // 0.5 - 1.8
   backgroundColor: string;
 
-  // Uploaded image liquify
+  // Uploaded image liquify & cut/hang
   imageFit: 'cover' | 'contain';
-  imageMode: 'elastic' | 'smear';
+  imageMode: 'elastic' | 'smear' | 'cut';
   liquifyStrength: number; // 0.2 - 2.5
   imageRecovery: number; // 0.0 - 1.0 (0 = stays distorted, 1 = fast elastic spring-back)
   imageDyeMix: number; // 0.0 - 1.0 (blend painted fluid colors over image)
@@ -111,4 +111,28 @@ export interface ThreeStudioState {
   primaryColor: string;
   accentColor: string;
   speed: number;
+}
+
+export interface AquariumConfig {
+  enabled: boolean;
+  fishCount: number; // 0..24
+  insectCount: number; // 0..20
+  fleeSensitivity: number; // 0.5..2.0
+  feedMode: boolean;
+  showPlants: boolean;
+  showCaustics: boolean;
+  waterTint: 'clear' | 'emerald' | 'deep' | 'sunset';
+}
+
+export type CutToolMode = 'slash' | 'grab';
+
+export type CutPinStyle = 'top' | 'corners' | 'frame';
+
+export interface CutHangConfig {
+  tool: CutToolMode;
+  pinStyle: CutPinStyle;
+  gravity: number; // 0.2 - 2.5
+  wind: number; // 0.0 - 2.0
+  stiffness: number; // 0.4 - 1.2
+  showFibers: boolean;
 }

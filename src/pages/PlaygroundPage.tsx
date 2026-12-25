@@ -1,7 +1,11 @@
 import {
+  ArrowDownToLine,
+  Cookie,
   Copy,
   Download,
   Film,
+  Fish,
+  Hand,
   Image as ImageIcon,
   ImagePlus,
   Link2,
@@ -13,6 +17,7 @@ import {
   Pause,
   Play,
   Redo2,
+  RefreshCw,
   Save,
   Scissors,
   Shuffle,
@@ -28,12 +33,23 @@ import {
   Zap,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AquariumLayer, AquariumLayerHandle } from '../components/AquariumLayer';
 import { ControlPanel, ControlTabId } from '../components/ControlPanel';
 import { FluidCanvas, FluidCanvasHandle } from '../components/FluidCanvas';
+import { HangingTearLayer, HangingTearLayerHandle } from '../components/HangingTearLayer';
 import { DEFAULT_FLUID_CONFIG, MODE_CONFIGS } from '../config/presets';
 import { Translations } from '../i18n/translations';
+import { DEFAULT_AQUARIUM_CONFIG } from '../simulation/AquariumEngine';
+import { DEFAULT_CUT_HANG_CONFIG } from '../simulation/HangingTearEngine';
 import { SYMMETRY_MODE_LIST } from '../simulation/symmetry';
-import { AppSettings, FluidConfig, FluidPreset, VisualMode } from '../types/liquid';
+import {
+  AppSettings,
+  AquariumConfig,
+  CutHangConfig,
+  FluidConfig,
+  FluidPreset,
+  VisualMode,
+} from '../types/liquid';
 import { audioEngine } from '../utils/audioEngine';
 import { encodeAnimatedGif } from '../utils/gifEncoder';
 import { MicReactiveEngine } from '../utils/micReactive';
@@ -72,6 +88,8 @@ export function PlaygroundPage({
   onSaveArtwork,
 }: PlaygroundPageProps) {
   const canvasRef = useRef<FluidCanvasHandle | null>(null);
+  const hangingRef = useRef<HangingTearLayerHandle | null>(null);
+  const aquariumRef = useRef<AquariumLayerHandle | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imageUrlRef = useRef<string | null>(null);
@@ -95,6 +113,7 @@ export function PlaygroundPage({
   const [toast, setToast] = useState<string | null>(null);
   const [isFallback, setIsFallback] = useState(false);
   const [hasImage, setHasImage] = useState(false);
+  const [uploadedImgEl, setUploadedImgEl] = useState<HTMLImageElement | null>(null);
   const [imageName, setImageName] = useState<string | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
@@ -103,6 +122,10 @@ export function PlaygroundPage({
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [tearMode, setTearMode] = useState(false);
   const [portalActive, setPortalActive] = useState(false);
+  const [cutConfig, setCutConfig] = useState<CutHangConfig>({ ...DEFAULT_CUT_HANG_CONFIG });
+  const [aquariumConfig, setAquariumConfig] = useState<AquariumConfig>({
+    ...DEFAULT_AQUARIUM_CONFIG,
+  });
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -278,7 +301,14 @@ export function PlaygroundPage({
           URL.revokeObjectURL(imageUrlRef.current);
         }
         imageUrlRef.current = nextUrl;
-        canvasRef.current?.setUploadedImage(img);
+        const nextConfig: FluidConfig = { ...config, imageMode: 'elastic' };
+        onConfigChange(nextConfig);
+        setUploadedImgEl(img);
+        setCutConfig((curr) => ({ ...curr, tool: 'slash' }));
+        setTearMode(false);
+        window.setTimeout(() => {
+          canvasRef.current?.setUploadedImage(img);
+        }, 20);
         setHasImage(true);
         setImageName(file.name);
         setImagePreviewUrl(nextUrl);
@@ -292,7 +322,7 @@ export function PlaygroundPage({
       };
       img.src = nextUrl;
     },
-    [showToast, t]
+    [config, onConfigChange, showToast, t]
   );
 
   const handleUploadImageClick = useCallback(() => {
@@ -313,12 +343,35 @@ export function PlaygroundPage({
 
   const handleResetImage = useCallback(() => {
     canvasRef.current?.reapplyImage();
+    hangingRef.current?.resetPhoto();
   }, []);
 
   const handleHealTears = useCallback(() => {
     canvasRef.current?.healTears();
+    hangingRef.current?.resetPhoto();
     showToast(t.playground.image.healedToast);
   }, [showToast, t]);
+
+  const handleToggleAquarium = useCallback(() => {
+    audioEngine.playUiTick();
+    setAquariumConfig((prev) => {
+      const next = !prev.enabled;
+      if (next) {
+        setPanelTab('aquarium');
+        setPanelOpen(true);
+        showToast(t.playground.aquarium.enabledToast);
+      }
+      return { ...prev, enabled: next };
+    });
+  }, [showToast, t]);
+
+  const handlePatchAquarium = useCallback((patch: Partial<AquariumConfig>) => {
+    setAquariumConfig((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handlePatchCut = useCallback((patch: Partial<CutHangConfig>) => {
+    setCutConfig((prev) => ({ ...prev, ...patch }));
+  }, []);
 
   const handleTogglePortal = useCallback(() => {
     audioEngine.playUiTick();
@@ -342,6 +395,7 @@ export function PlaygroundPage({
       URL.revokeObjectURL(imageUrlRef.current);
       imageUrlRef.current = null;
     }
+    setUploadedImgEl(null);
     setHasImage(false);
     setTearMode(false);
     setImageName(null);
@@ -456,14 +510,36 @@ export function PlaygroundPage({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleSupernova, handleTogglePortal, toggleFullscreen]);
 
+  const captureCompositedCanvas = useCallback((): HTMLCanvasElement | null => {
+    const base = canvasRef.current?.captureFrameCanvas();
+    if (!base) return null;
+    const hangingCanvas = hasImage && config.imageMode === 'cut' ? hangingRef.current?.getCanvas() : null;
+    const aquaCanvas = aquariumConfig.enabled ? aquariumRef.current?.getCanvas() : null;
+    if (!hangingCanvas && !aquaCanvas) return base;
+
+    const out = document.createElement('canvas');
+    out.width = base.width;
+    out.height = base.height;
+    const ctx = out.getContext('2d');
+    if (!ctx) return base;
+    ctx.drawImage(base, 0, 0, out.width, out.height);
+    if (hangingCanvas) ctx.drawImage(hangingCanvas, 0, 0, out.width, out.height);
+    if (aquaCanvas) ctx.drawImage(aquaCanvas, 0, 0, out.width, out.height);
+    return out;
+  }, [aquariumConfig.enabled, config.imageMode, hasImage]);
+
   const handleDownloadPng = () => {
-    const url = canvasRef.current?.exportDataUrl('png');
+    const comp = captureCompositedCanvas();
+    const url = comp ? comp.toDataURL('image/png') : canvasRef.current?.exportDataUrl('png');
     if (url) triggerDownload(url, `liquid-art-${config.mode}-${Date.now()}.png`);
     setExportOpen(false);
   };
 
   const handleDownloadJpg = () => {
-    const url = canvasRef.current?.exportDataUrl('jpeg', 0.92);
+    const comp = captureCompositedCanvas();
+    const url = comp
+      ? comp.toDataURL('image/jpeg', 0.92)
+      : canvasRef.current?.exportDataUrl('jpeg', 0.92);
     if (url) triggerDownload(url, `liquid-art-${config.mode}-${Date.now()}.jpg`);
     setExportOpen(false);
   };
@@ -476,7 +552,7 @@ export function PlaygroundPage({
       // Inject gentle live burst if idle so GIF captures flowing movement
       canvasRef.current?.randomize();
       const blob = await encodeAnimatedGif(
-        () => canvasRef.current?.captureFrameCanvas() || document.createElement('canvas'),
+        () => captureCompositedCanvas() || document.createElement('canvas'),
         {
           width: 340,
           frames: 16,
@@ -498,7 +574,7 @@ export function PlaygroundPage({
   const handleCopyImage = async () => {
     setExportOpen(false);
     try {
-      const srcCanvas = canvasRef.current?.captureFrameCanvas();
+      const srcCanvas = captureCompositedCanvas();
       if (!srcCanvas || typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
         showToast(t.playground.actions.copyFailToast);
         return;
@@ -514,7 +590,22 @@ export function PlaygroundPage({
 
   const handleSaveToGallery = () => {
     setExportOpen(false);
-    const thumb = canvasRef.current?.exportThumbnail(640);
+    const comp = captureCompositedCanvas();
+    let thumb = '';
+    if (comp) {
+      const maxSize = 640;
+      const scale = Math.min(1, maxSize / Math.max(comp.width, comp.height));
+      const small = document.createElement('canvas');
+      small.width = Math.max(1, Math.round(comp.width * scale));
+      small.height = Math.max(1, Math.round(comp.height * scale));
+      const sctx = small.getContext('2d');
+      if (sctx) {
+        sctx.drawImage(comp, 0, 0, small.width, small.height);
+        thumb = small.toDataURL('image/jpeg', 0.86);
+      }
+    } else {
+      thumb = canvasRef.current?.exportThumbnail(640) || '';
+    }
     if (!thumb) return;
     const title = `${t.modes[config.mode].name} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
     onSaveArtwork(thumb, title, config.mode, config.palette, config);
@@ -562,6 +653,25 @@ export function PlaygroundPage({
           setPortalActive(false);
           showToast(t.playground.actions.supernovaToast);
         }}
+      />
+
+      {/* Realistic Verlet Cut, Tear, Detach & Hanging Photo Layer */}
+      <HangingTearLayer
+        ref={hangingRef}
+        active={hasImage && config.imageMode === 'cut'}
+        image={uploadedImgEl}
+        config={cutConfig}
+        fitMode={config.imageFit}
+        paused={paused}
+        onRipple={(nx, ny, dx, dy, sc) => canvasRef.current?.splatRipple(nx, ny, dx, dy, sc)}
+      />
+
+      {/* Living Aquarium & Pond Ecosystem (fish flee from cursor + insects + plants) */}
+      <AquariumLayer
+        ref={aquariumRef}
+        config={aquariumConfig}
+        paused={paused}
+        onRipple={(nx, ny, dx, dy, sc) => canvasRef.current?.splatRipple(nx, ny, dx, dy, sc)}
       />
 
       {/* Subtle Gesture Hint (Top-Left beneath header) */}
@@ -734,6 +844,85 @@ export function PlaygroundPage({
           <span className="hidden md:inline">{t.playground.actions.uploadImage}</span>
         </button>
 
+        {hasImage && (
+          <button
+            type="button"
+            onClick={() => {
+              audioEngine.playUiTick();
+              const enteringCut = config.imageMode !== 'cut';
+              patchConfig({ imageMode: enteringCut ? 'cut' : 'elastic' });
+              setTearMode(false);
+              if (enteringCut) {
+                setCutConfig((curr) => ({ ...curr, tool: 'slash' }));
+                showToast(t.playground.image.cutUploadedToast);
+              }
+            }}
+            title={t.playground.image.cut}
+            aria-label={t.playground.image.cut}
+            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+              config.imageMode === 'cut'
+                ? 'bg-gradient-to-r from-[#EC4899]/40 to-[#8B5CF6]/35 text-white border border-pink-400/55'
+                : 'text-white/85 hover:bg-white/10 border border-transparent'
+            }`}
+          >
+            <Scissors size={14} />
+            <span className="hidden md:inline">{t.playground.image.cut}</span>
+          </button>
+        )}
+
+        {hasImage && config.imageMode === 'cut' && (
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                handlePatchCut({ tool: cutConfig.tool === 'slash' ? 'grab' : 'slash' })
+              }
+              title={
+                cutConfig.tool === 'slash'
+                  ? t.playground.image.cutToolSlash
+                  : t.playground.image.cutToolGrab
+              }
+              className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+                cutConfig.tool === 'slash'
+                  ? 'bg-[#EC4899]/30 text-white border border-pink-400/50'
+                  : 'bg-[#06B6D4]/25 text-white border border-cyan-400/45'
+              }`}
+            >
+              {cutConfig.tool === 'slash' ? <Scissors size={14} /> : <Hand size={14} />}
+              <span className="hidden md:inline">
+                {cutConfig.tool === 'slash'
+                  ? t.playground.image.cutToolSlash
+                  : t.playground.image.cutToolGrab}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => hangingRef.current?.shredRibbons()}
+              title={t.playground.image.shredRibbons}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-pink-200 hover:bg-pink-500/20 border border-pink-400/30 cursor-pointer transition-colors"
+            >
+              <Sparkles size={14} />
+              <span className="hidden md:inline">{t.playground.image.shredRibbons}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => hangingRef.current?.dropCutLoose()}
+              title={t.playground.image.dropLoose}
+              className="inline-flex h-9 items-center justify-center rounded-xl px-2 text-xs font-medium text-amber-200 hover:bg-amber-400/20 border border-amber-300/25 cursor-pointer transition-colors"
+            >
+              <ArrowDownToLine size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => hangingRef.current?.resetPhoto()}
+              title={t.playground.image.rehang}
+              className="inline-flex h-9 items-center justify-center rounded-xl px-2 text-xs font-medium text-cyan-200 hover:bg-cyan-400/20 border border-cyan-300/25 cursor-pointer transition-colors"
+            >
+              <RefreshCw size={14} />
+            </button>
+          </>
+        )}
+
         {hasImage && config.imageMode === 'elastic' && (
           <button
             type="button"
@@ -748,6 +937,34 @@ export function PlaygroundPage({
           >
             <Scissors size={14} />
             <span className="hidden md:inline">{t.playground.image.tearMode}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={handleToggleAquarium}
+          title={t.playground.actions.aquarium}
+          aria-label={t.playground.actions.aquarium}
+          className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+            aquariumConfig.enabled
+              ? 'bg-emerald-500/25 text-emerald-100 border border-emerald-400/45 hover:bg-emerald-500/35'
+              : 'text-white/85 hover:bg-white/10 border border-transparent'
+          }`}
+        >
+          <Fish size={15} />
+          <span className="hidden md:inline">{t.playground.actions.aquarium}</span>
+        </button>
+
+        {aquariumConfig.enabled && (
+          <button
+            type="button"
+            onClick={() => aquariumRef.current?.dropFood()}
+            title={t.playground.aquarium.dropFood}
+            aria-label={t.playground.aquarium.dropFood}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-400/15 px-2.5 text-xs font-medium text-amber-100 hover:bg-amber-400/25 cursor-pointer transition-colors"
+          >
+            <Cookie size={14} />
+            <span className="hidden lg:inline">{t.playground.aquarium.dropFood}</span>
           </button>
         )}
 
@@ -903,6 +1120,14 @@ export function PlaygroundPage({
         onUploadImageClick={handleUploadImageClick}
         onResetImage={handleResetImage}
         onRemoveImage={handleRemoveImage}
+        cutConfig={cutConfig}
+        onCutConfigChange={handlePatchCut}
+        onShredRibbons={() => hangingRef.current?.shredRibbons()}
+        onDropCutLoose={() => hangingRef.current?.dropCutLoose()}
+        aquariumConfig={aquariumConfig}
+        onAquariumChange={handlePatchAquarium}
+        onDropFood={() => aquariumRef.current?.dropFood()}
+        onScatterAquarium={() => aquariumRef.current?.scatterAll()}
         onClose={() => setPanelOpen(false)}
         onChange={patchConfig}
         onSelectMode={selectMode}

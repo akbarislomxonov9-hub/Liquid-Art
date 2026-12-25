@@ -257,7 +257,7 @@ export class CanvasFallbackEngine {
           );
         }
 
-        if (this.uploadedImage) {
+        if (this.uploadedImage && this.config.imageMode !== 'cut') {
           this.ctx.fillStyle = this.config.backgroundColor || '#08090D';
           this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
           const iw = this.uploadedImage.naturalWidth || this.uploadedImage.width;

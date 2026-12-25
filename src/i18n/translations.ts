@@ -52,6 +52,7 @@ export interface Translations {
       fluid: string;
       visual: string;
       image: string;
+      aquarium: string;
       presets: string;
     };
     color: {
@@ -120,6 +121,42 @@ export interface Translations {
       tearActivatedToast: string;
       healTears: string;
       healedToast: string;
+      cut: string;
+      cutDesc: string;
+      cutToolSlash: string;
+      cutToolGrab: string;
+      shredRibbons: string;
+      dropLoose: string;
+      rehang: string;
+      pinStyle: string;
+      pinTop: string;
+      pinCorners: string;
+      pinFrame: string;
+      cutGravity: string;
+      cutWind: string;
+      showFibers: string;
+      cutUploadedToast: string;
+      cutHint: string;
+    };
+    aquarium: {
+      toggle: string;
+      enabledToast: string;
+      fishCount: string;
+      insectCount: string;
+      fleeSensitivity: string;
+      feedMode: string;
+      dropFood: string;
+      scatter: string;
+      plants: string;
+      caustics: string;
+      waterTint: string;
+      tints: {
+        clear: string;
+        emerald: string;
+        deep: string;
+        sunset: string;
+      };
+      hint: string;
     };
     presets: {
       namePlaceholder: string;
@@ -168,6 +205,7 @@ export interface Translations {
       portalOnToast: string;
       supernova: string;
       supernovaToast: string;
+      aquarium: string;
     };
     shortcuts: string;
     gestureHint: string;
@@ -328,6 +366,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         fluid: 'Fluid',
         visual: 'Visual',
         image: 'Image',
+        aquarium: 'Aquarium',
         presets: 'Presets',
       },
       color: {
@@ -388,14 +427,50 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         dyeMix: 'Color overlay',
         chroma: 'Chromatic sheen',
         emptyHint: 'Upload a photo (PNG, JPG, WebP) or drag & drop it onto the canvas to warp, squeeze, and ripple it like liquid.',
-        uploadedToast: 'Image loaded — hold 2s or pull hard to tear',
+        uploadedToast: 'Image loaded with full liquid water effect — press Cut & Hang to slice it!',
         removedToast: 'Image removed',
         invalidFileToast: 'Please choose a valid image file',
         tearMode: 'Tear Mode',
-        tearHint: 'Hold 2s or pull fast to rip the photo open and reveal live liquid underneath.',
+        tearHint: 'Press Tear Mode to rip the photo; while off, full liquid water effect stays active.',
         tearActivatedToast: 'Tear mode ready — drag to rip the photo!',
         healTears: 'Heal Photo',
         healedToast: 'Photo stitched back together',
+        cut: 'Cut & Hang',
+        cutDesc: 'Real razor cutting, tearing, gravity dangling & swaying strips',
+        cutToolSlash: 'Slash / Cut',
+        cutToolGrab: 'Grab / Pull',
+        shredRibbons: 'Shred Strips',
+        dropLoose: 'Drop All',
+        rehang: 'Re-hang',
+        pinStyle: 'Hanging anchor',
+        pinTop: 'Top bar',
+        pinCorners: 'Corners',
+        pinFrame: 'Full frame',
+        cutGravity: 'Gravity',
+        cutWind: 'Wind sway',
+        showFibers: 'Paper fibers',
+        cutUploadedToast: 'Photo hung — drag to cut and watch pieces dangle!',
+        cutHint: 'Drag across the photo to slice it into hanging ribbons. Switch to Grab to pull & swing torn flaps.',
+      },
+      aquarium: {
+        toggle: 'Living Aquarium',
+        enabledToast: 'Aquarium enabled — move near fish to scatter them!',
+        fishCount: 'Fish count',
+        insectCount: 'Insects count',
+        fleeSensitivity: 'Flee sensitivity',
+        feedMode: 'Feed mode (tap)',
+        dropFood: 'Drop Food',
+        scatter: 'Scatter',
+        plants: 'Aquatic plants',
+        caustics: 'Light caustics',
+        waterTint: 'Water tint',
+        tints: {
+          clear: 'Clear',
+          emerald: 'Emerald',
+          deep: 'Deep Sea',
+          sunset: 'Sunset',
+        },
+        hint: 'Touch or move near realistic koi, tetras, and bettas to watch them dart away with water ripples.',
       },
       presets: {
         namePlaceholder: 'Preset name...',
@@ -444,6 +519,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         portalOnToast: 'Black Hole Portal active — drag to bend space, press Supernova to explode!',
         supernova: 'Supernova',
         supernovaToast: 'Supernova shockwave unleashed!',
+        aquarium: 'Aquarium',
       },
       shortcuts: 'Space: Pause · C: Clear · R: Randomize · F: Fullscreen · Ctrl+Z: Undo · H: Panel',
       gestureHint: 'Drag to flow · Click to burst · Double-click for mega splash',
@@ -602,6 +678,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         fluid: 'Suyuqlik',
         visual: 'Vizual',
         image: 'Rasm',
+        aquarium: 'Akvarium',
         presets: 'Andozalar',
       },
       color: {
@@ -662,14 +739,50 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         dyeMix: 'Rang qoplamasi',
         chroma: 'Xromatik tovlanish',
         emptyHint: 'Rasmni (PNG, JPG, WebP) yuklang yoki maydonchaga tashlang — bosing, siqing va suyuqlik kabi oʻynang.',
-        uploadedToast: 'Rasm yuklandi — 2 s bosib turing yoki qattiq tortib yirting',
+        uploadedToast: 'Rasm toʻliq suv effekti bilan yuklandi — kesish uchun «Kesib osish» tugmasini bosing!',
         removedToast: 'Rasm oʻchirildi',
         invalidFileToast: 'Iltimos, toʻgʻri rasm faylini tanlang',
         tearMode: 'Yirtish rejimi',
-        tearHint: '2 soniya bosib turing yoki tez torting — rasm yirtilib, ichidan jonli suyuqlik chiqadi.',
+        tearHint: 'Faqat tugma yoqilganda yirtiladi; oʻchiq holatda toʻliq suv effekti ishlaydi.',
         tearActivatedToast: 'Yirtish rejimi yoqildi — rasmni tortib yirting!',
         healTears: 'Tiklash',
         healedToast: 'Rasm qayta tiklandi',
+        cut: 'Kesib osish',
+        cutDesc: 'Haqiqiy kesilib, uzilib, gravitatsiya bilan osilib tebranadi',
+        cutToolSlash: 'Kesish',
+        cutToolGrab: 'Tortish',
+        shredRibbons: 'Lentalarga boʻlish',
+        dropLoose: 'Uzib tashlash',
+        rehang: 'Qayta osish',
+        pinStyle: 'Osish usuli',
+        pinTop: 'Yuqoridan',
+        pinCorners: 'Burchakdan',
+        pinFrame: 'Ramkadan',
+        cutGravity: 'Tortishish',
+        cutWind: 'Shamol tebranishi',
+        showFibers: 'Qogʻoz tolalari',
+        cutUploadedToast: 'Rasm osildi — sudrab kesing, boʻlaklari uzilib osilib qoladi!',
+        cutHint: 'Rasm ustidan sudrab kesing — qismlar uzilib osilib tebranadi. Tortish rejimi bilan ularni siljiting.',
+      },
+      aquarium: {
+        toggle: 'Jonli akvarium',
+        enabledToast: 'Akvarium yoqildi — baliqlarga yaqinlashsangiz qochadi!',
+        fishCount: 'Baliqlar soni',
+        insectCount: 'Hashoratlar soni',
+        fleeSensitivity: 'Qochish sezgirligi',
+        feedMode: 'Ovqat berish (bosish)',
+        dropFood: 'Ovqat tashlash',
+        scatter: 'Qoʻrqitish',
+        plants: 'Suv oʻtlari',
+        caustics: 'Yorugʻlik nurlari',
+        waterTint: 'Suv rangi',
+        tints: {
+          clear: 'Tiniq',
+          emerald: 'Zumrad',
+          deep: 'Chuqur',
+          sunset: 'Shafaq',
+        },
+        hint: 'Baliqlarga tegsangiz yoki yaqinlashsangiz toʻlqin va pufakchalar bilan qochib ketadi.',
       },
       presets: {
         namePlaceholder: 'Andoza nomi...',
@@ -718,6 +831,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         portalOnToast: 'Qora tuynuk yoqildi — sudrab fazo egilishini koʻring, portlatish uchun Supernova!',
         supernova: 'Supernova',
         supernovaToast: 'Supernova toʻlqini portladi!',
+        aquarium: 'Akvarium',
       },
       shortcuts: 'Space: Pauza · C: Tozalash · R: Tasodifiy · F: Toʻliq ekran · Ctrl+Z: Bekor · H: Panel',
       gestureHint: 'Sudrab oqizing · Bosib portlating · Ikki marta bosib katta sachrash',
@@ -876,6 +990,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         fluid: 'Физика',
         visual: 'Вид',
         image: 'Фото',
+        aquarium: 'Аквариум',
         presets: 'Пресеты',
       },
       color: {
@@ -936,14 +1051,50 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         dyeMix: 'Смешение цвета',
         chroma: 'Хроматический блик',
         emptyHint: 'Загрузите изображение (PNG, JPG, WebP) или перетащите на холст, чтобы искажать и сжимать его как жидкость.',
-        uploadedToast: 'Фото загружено — удерживайте 2 с или резко тяните для разрыва',
+        uploadedToast: 'Фото загружено с полным эффектом воды — нажмите «Разрез и висение», чтобы резать!',
         removedToast: 'Фото удалено',
         invalidFileToast: 'Пожалуйста, выберите файл изображения',
         tearMode: 'Разрыв фото',
-        tearHint: 'Удерживайте 2 сек. или резко тяните — фото разорвётся, открыв живую жидкость.',
+        tearHint: 'Работает только при включённой кнопке; иначе действует полный эффект воды.',
         tearActivatedToast: 'Режим разрыва включён — тяните, чтобы порвать!',
         healTears: 'Зашить фото',
         healedToast: 'Разрывы восстановлены',
+        cut: 'Разрез и висение',
+        cutDesc: 'Реалистичная резка, отрыв, гравитация и раскачивание лент',
+        cutToolSlash: 'Резать',
+        cutToolGrab: 'Тянуть',
+        shredRibbons: 'Нарезать ленты',
+        dropLoose: 'Оторвать всё',
+        rehang: 'Повесить заново',
+        pinStyle: 'Крепление',
+        pinTop: 'Сверху',
+        pinCorners: 'За углы',
+        pinFrame: 'По рамке',
+        cutGravity: 'Гравитация',
+        cutWind: 'Ветер',
+        showFibers: 'Волокна бумаги',
+        cutUploadedToast: 'Фото подвешено — проведите линию, чтобы разрезать!',
+        cutHint: 'Проведите по фото, чтобы разрезать на висящие полосы. В режиме «Тянуть» раскачивайте куски.',
+      },
+      aquarium: {
+        toggle: 'Живой аквариум',
+        enabledToast: 'Аквариум включён — приблизьтесь к рыбам, и они уплывут!',
+        fishCount: 'Количество рыб',
+        insectCount: 'Насекомые',
+        fleeSensitivity: 'Реакция побега',
+        feedMode: 'Кормление (клик)',
+        dropFood: 'Бросить корм',
+        scatter: 'Разогнать',
+        plants: 'Водоросли',
+        caustics: 'Блики света',
+        waterTint: 'Оттенок воды',
+        tints: {
+          clear: 'Чистая',
+          emerald: 'Изумруд',
+          deep: 'Глубина',
+          sunset: 'Закат',
+        },
+        hint: 'Коснитесь или наведите курсор на рыб — они резко уплывут, создавая волны.',
       },
       presets: {
         namePlaceholder: 'Название пресета...',
@@ -992,6 +1143,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         portalOnToast: 'Чёрная дыра активна — двигайте её, нажмите Supernova для взрыва!',
         supernova: 'Supernova',
         supernovaToast: 'Ударная волна Supernova запущена!',
+        aquarium: 'Аквариум',
       },
       shortcuts: 'Space: Пауза · C: Очистить · R: Случайно · F: Полный экран · Ctrl+Z: Отмена · H: Панель',
       gestureHint: 'Тяните для потока · Клик — всплеск · Двойной клик — взрыв',
