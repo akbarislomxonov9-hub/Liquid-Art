@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #08090D;
+  --color-surface-dark: #10121A;
+  --color-surface-elevated: #171A26;
+  --color-accent-purple: #8B5CF6;
+  --color-accent-cyan: #06B6D4;
+  --color-accent-pink: #EC4899;
+  --color-accent-orange: #F97316;
+  --color-accent-blue: #3B82F6;
+}
+
+:root {
+  --bg-canvas: #F4F5F8;
+  --bg-surface: #FFFFFF;
+  --bg-panel: rgba(255, 255, 255, 0.88);
+  --bg-subtle: rgba(15, 23, 42, 0.05);
+  --border-hairline: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text-primary: #0B0D14;
+  --text-secondary: #475066;
+  --text-muted: #68738A;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #08090D;
+  --bg-surface: #0F1118;
+  --bg-panel: rgba(14, 16, 24, 0.86);
+  --bg-subtle: rgba(255, 255, 255, 0.06);
+  --border-hairline: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --text-primary: #F5F7FC;
+  --text-secondary: #B4BCCF;
+  --text-muted: #7C859C;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body.reduced-motion,
+body.reduced-motion * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Custom sleek range slider */
+input[type="range"].liquid-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border-hairline);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].liquid-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #8B5CF6, #06B6D4);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.28);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].liquid-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+input[type="range"].liquid-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #8B5CF6, #06B6D4);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.28);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].liquid-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.45);
+}
+
+/* Subtle custom scrollbars for control drawer */
+.liquid-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.liquid-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.liquid-scroll::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.28);
+  border-radius: 9999px;
+}
+
+.liquid-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+}
+
+/* Magnetic / glass surface helpers */
+.glass-surface {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+}
+
+.headline-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto;
+  }
+}
+
+/* Subtle blob morph keyframes for intro */
+@keyframes blob-morph {
+  0%, 100% {
+    border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+    transform: rotate(0deg) scale(1);
+  }
+  33% {
+    border-radius: 70% 30% 46% 54% / 30% 29% 71% 70%;
+    transform: rotate(120deg) scale(1.06);
+  }
+  66% {
+    border-radius: 36% 64% 38% 62% / 64% 36% 64% 36%;
+    transform: rotate(240deg) scale(0.96);
+  }
+}
+
+@keyframes subtle-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-blob {
+  animation: blob-morph 9s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: subtle-float 5.5s ease-in-out infinite;
+}
+
+.animate-marquee {
+  animation: marquee-scroll 34s linear infinite;
+}

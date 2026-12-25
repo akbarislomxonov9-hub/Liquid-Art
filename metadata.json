@@ -1,0 +1,6 @@
+{
+  "name": "LIQUID ART",
+  "description": "Create. Flow. Explore. An interactive real-time WebGL fluid simulation playground, 3D liquid sculpture studio, and digital art laboratory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
